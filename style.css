@@ -98,7 +98,40 @@ figcaption{margin-top:.6rem;font-size:.95rem;color:var(--muted)}
 .rsvp .big{margin:1rem 0 2rem}
 .rsvp ul{display:grid;gap:.75rem;max-width:42rem;margin-bottom:2rem}
 .rsvp li{padding-left:1.1rem;border-left:3px solid var(--pink)}
-.rsvp .button+p{margin-top:1.5rem}
+.rsvp .help{margin-top:1.5rem}
+.rsvp-form{display:grid;gap:1.4rem;max-width:42rem;padding:clamp(1.25rem,4vw,2.5rem);background:#fff;border-top:6px solid var(--navy)}
+.rsvp-form label,.rsvp-form legend,.seat-form label{font-weight:600;color:var(--navy)}
+input:not([type=radio]),textarea{display:block;width:100%;margin-top:.4rem;padding:.8rem .9rem;border:1px solid #7f8aa1;border-radius:4px;background:#fff;color:var(--ink);font:400 1.0625rem/1.4 Figtree,system-ui,sans-serif}
+textarea{resize:vertical}
+fieldset{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:0;padding:0;border:0}
+legend{margin-bottom:.4rem;padding:0}
+.rsvp-form fieldset label{display:flex;align-items:center;gap:.7rem;padding:.9rem 1rem;border:1px solid #7f8aa1;border-radius:4px;font-weight:500;cursor:pointer}
+.rsvp-form fieldset label:has(:checked){border-color:var(--pink-deep);background:var(--blush);box-shadow:inset 0 0 0 1px var(--pink-deep)}
+input[type=radio]{width:1.15rem;height:1.15rem;margin:0;accent-color:var(--pink-deep)}
+.rsvp-form .button{justify-self:start}
+.button:disabled{opacity:.6;cursor:wait}
+.trap{position:absolute;left:-9999px}
+.status:empty{display:none}
+.problem{color:#a11b2f;font-weight:600}
+.rsvp-done{max-width:42rem;padding:clamp(1.25rem,4vw,2.5rem);background:#fff;border-top:6px solid var(--pink)}
+.rsvp-done:focus{outline:0}
+.rsvp-done h3{margin-bottom:.75rem;font-size:1.75rem}
+
+.seating{padding:clamp(3rem,7vw,5.5rem) var(--gutter)}
+.seating h1{margin-top:0;font-size:clamp(2.5rem,6vw,4.5rem)}
+.seat-form{max-width:42rem}
+.seat-form div{display:flex;gap:.75rem;margin-top:.4rem}
+.seat-form input{flex:1;min-width:0;margin:0!important}
+.seating .status{margin-top:1.75rem;font-size:1.15rem}
+.seating .found{font:clamp(1.75rem,4vw,2.75rem)/1.2 Gloock,Georgia,serif;color:var(--pink-deep)}
+.hall{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:2rem 1.5rem;max-width:62rem;margin:2.5rem 0}
+.hall li{text-align:center;font-weight:600;color:var(--pink-deep)}
+.hall svg{display:block;width:100%}
+.hall .seat{fill:#c9d0de}
+.hall .top{fill:var(--navy)}
+.hall .mine .seat{fill:#f0a3bc}
+.hall .mine .top{fill:var(--pink-deep)}
+.hall text{fill:#fff;font-family:Gloock,Georgia,serif}
 
 .gifts p{max-width:42rem;margin-top:1.25rem}
 .gifts{padding-bottom:0}
@@ -123,5 +156,7 @@ footer{padding:4rem var(--gutter);text-align:center;color:var(--muted)}
   .families p+p{margin-top:2rem;padding-top:2rem;border-left:0;border-top:1px solid #d5dae4}
   .day li{grid-template-columns:1fr}
   .cloth{height:15rem}
+  .hall{grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:1.5rem 1rem}
 }
+@media (max-width:520px){fieldset{grid-template-columns:1fr}.seat-form div{flex-direction:column}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

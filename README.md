@@ -8,8 +8,24 @@ Plain HTML, CSS and JavaScript with no build step. Open `index.html` in a browse
 
 - **Venue:** edit `venue-name` and `venue-address` in `index.html`. The directions link and calendar entry follow automatically.
 - **Date or time:** edit the text in `index.html` and `START` / `DAY_ENDS` in `script.js`.
-- **RSVP:** the button opens the couple's Kovio page, which collects the replies. That page must stay online.
+- **RSVP and seating:** see below. Until `SHEET_URL` in `config.js` is set, the RSVP button opens the couple's Kovio page and the seat finder is hidden.
 - **Colours:** at the top of `style.css`.
+
+## RSVP form and seat chart
+
+Replies and seats live in a private Google Sheet, never in this repository.
+
+1. Create a blank Google Sheet, then open **Extensions > Apps Script**.
+2. Replace everything there with `google-sheet/Code.gs` and save.
+3. Choose `setup` in the toolbar, click **Run**, and allow access.
+4. **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**.
+5. Put the web app URL (ending in `/exec`) in `config.js`.
+
+In the sheet:
+
+- **Replies:** one row per guest. Pick a table in the Table column. Guests who replied elsewhere can be typed in.
+- **Tables:** table numbers and seats. The starting 10 tables of 10 are only an example. Set "Show seats to guests?" to Yes when the plan is ready.
+- **Seat chart:** redraws itself, showing each table and who still needs one.
 
 ## Before sharing
 
