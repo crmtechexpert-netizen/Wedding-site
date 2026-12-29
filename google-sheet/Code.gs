@@ -22,8 +22,8 @@ function setup() {
     // starting from the stage.
     const show = String(tables.getRange("D2").getValue()) || "No";
     const rows = [["Table", "Seats", "", "Show seats to guests?"]];
-    for (let i = 1; i <= 11; i++) rows.push(["Bride " + i, 20, "", ""]);
-    for (let i = 1; i <= 15; i++) rows.push(["Groom " + i, 20, "", ""]);
+    for (let i = 1; i <= 11; i++) rows.push(["Bride " + i, 7, "", ""]);
+    for (let i = 1; i <= 15; i++) rows.push(["Groom " + i, 7, "", ""]);
     rows[1][3] = show;
     tables.getRange(1, 1, rows.length, 4).setValues(rows);
     tables.getRange(1, 1, 1, 4).setFontWeight("bold");
@@ -35,14 +35,14 @@ function setup() {
   drawChart();
 }
 
-// True when an earlier sample, with 10 seats a table, was never touched.
+// True when an earlier sample, with 10 or 20 seats a table, was never touched.
 function isOldExample(tables, replies) {
   const rows = tables.getDataRange().getValues().slice(1);
   const names = rows.map((v) => String(v[0])).join();
   const count = (prefix, n) => Array.from({ length: n }, (_, i) => prefix + (i + 1));
   const samples = [count("", 10).join(), [...count("Bride ", 11), ...count("Groom ", 15)].join()];
   const used = replies.getDataRange().getValues().slice(1).some((v) => String(v[COL.table - 1]).trim());
-  return samples.includes(names) && rows.every((v) => Number(v[1]) === 10) && !used;
+  return samples.includes(names) && [10, 20].some((n) => rows.every((v) => Number(v[1]) === n)) && !used;
 }
 
 function list(values) {
