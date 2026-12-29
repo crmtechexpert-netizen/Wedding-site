@@ -14,20 +14,25 @@ directions.hidden = false;
 const countdown = document.getElementById("countdown");
 function tick() {
   const now = Date.now();
-  const minutes = Math.ceil((START - now) / 60000);
-  const unit = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-  if (minutes > 0) {
-    countdown.textContent =
-      [unit(Math.floor(minutes / 1440), "day"),
-       unit(Math.floor((minutes % 1440) / 60), "hour"),
-       unit(minutes % 60, "minute")].join(", ") + " until we say I do";
+  const left = Math.ceil((START - now) / 1000);
+  if (left > 0) {
+    const units = {
+      days: Math.floor(left / 86400),
+      hours: Math.floor(left / 3600) % 24,
+      minutes: Math.floor(left / 60) % 60,
+      seconds: left % 60,
+    };
+    for (const [name, value] of Object.entries(units)) {
+      countdown.querySelector(`[data-unit="${name}"]`).textContent = String(value).padStart(2, "0");
+    }
+    // Wake just after the next whole second so no number is skipped.
+    setTimeout(tick, ((START - now) % 1000) + 5);
   } else {
     countdown.textContent = now < DAY_ENDS ? "Today is the day!" : "Thank you for celebrating with us.";
   }
   countdown.hidden = false;
 }
 tick();
-setInterval(tick, 15000);
 
 const calendar = document.getElementById("calendar");
 calendar.hidden = false;
