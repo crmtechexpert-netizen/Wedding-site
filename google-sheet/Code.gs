@@ -17,12 +17,13 @@ function setup() {
     replies.setFrozenRows(1);
   }
   if (tables.getLastRow() === 0 || isOldExample(tables, replies)) {
-    // Example hall: change it to match the real one. Tables are drawn three
-    // to a row on each side, starting from the stage.
+    // Example hall: add, remove or change rows once the real plan is known.
+    // Seats can be left blank. Tables are drawn three to a row on each side,
+    // starting from the stage.
     const show = String(tables.getRange("D2").getValue()) || "No";
     const rows = [["Table", "Seats", "", "Show seats to guests?"]];
-    for (let i = 1; i <= 11; i++) rows.push(["Bride " + i, 10, "", ""]);
-    for (let i = 1; i <= 15; i++) rows.push(["Groom " + i, 10, "", ""]);
+    for (let i = 1; i <= 11; i++) rows.push(["Bride " + i, 20, "", ""]);
+    for (let i = 1; i <= 15; i++) rows.push(["Groom " + i, 20, "", ""]);
     rows[1][3] = show;
     tables.getRange(1, 1, rows.length, 4).setValues(rows);
     tables.getRange(1, 1, 1, 4).setFontWeight("bold");
@@ -34,12 +35,14 @@ function setup() {
   drawChart();
 }
 
-// True when the first version's sample (tables 1 to 10) was never touched.
+// True when an earlier sample, with 10 seats a table, was never touched.
 function isOldExample(tables, replies) {
   const rows = tables.getDataRange().getValues().slice(1);
-  const untouched = rows.length === 10 && rows.every((v, i) => Number(v[0]) === i + 1 && Number(v[1]) === 10);
+  const names = rows.map((v) => String(v[0])).join();
+  const count = (prefix, n) => Array.from({ length: n }, (_, i) => prefix + (i + 1));
+  const samples = [count("", 10).join(), [...count("Bride ", 11), ...count("Groom ", 15)].join()];
   const used = replies.getDataRange().getValues().slice(1).some((v) => String(v[COL.table - 1]).trim());
-  return untouched && !used;
+  return samples.includes(names) && rows.every((v) => Number(v[1]) === 10) && !used;
 }
 
 function list(values) {
@@ -151,7 +154,7 @@ function drawChart() {
   const blocks = [{ title: "Needs a table", info: waiting.length + " guests", names: waiting.map((g) => g.name), full: false }];
   tables.forEach((t) => {
     const names = guests.filter((g) => g.table === t.table).map((g) => g.name);
-    blocks.push({ title: /^\d/.test(t.table) ? "Table " + t.table : t.table, info: names.length + " of " + t.seats + " seats", names, full: names.length > t.seats });
+    blocks.push({ title: /^\d/.test(t.table) ? "Table " + t.table : t.table, info: names.length + (t.seats ? " of " + t.seats + " seats" : " guests"), names, full: t.seats > 0 && names.length > t.seats });
   });
 
   const sheet = SpreadsheetApp.getActive().getSheetByName(CHART);
