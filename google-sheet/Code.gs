@@ -16,10 +16,14 @@ function setup() {
     replies.getRange(1, 1, 1, 6).setValues([["Name", "Phone", "Attending", "Table", "Note", "Last reply"]]).setFontWeight("bold");
     replies.setFrozenRows(1);
   }
-  if (tables.getLastRow() === 0) {
-    // Example numbers: change them to match the hall.
+  if (tables.getLastRow() === 0 || isOldExample(tables, replies)) {
+    // Example hall: change it to match the real one. Tables are drawn three
+    // to a row on each side, starting from the stage.
+    const show = String(tables.getRange("D2").getValue()) || "No";
     const rows = [["Table", "Seats", "", "Show seats to guests?"]];
-    for (let i = 1; i <= 10; i++) rows.push([i, 10, "", i === 1 ? "No" : ""]);
+    for (let i = 1; i <= 11; i++) rows.push(["Bride " + i, 10, "", ""]);
+    for (let i = 1; i <= 15; i++) rows.push(["Groom " + i, 10, "", ""]);
+    rows[1][3] = show;
     tables.getRange(1, 1, rows.length, 4).setValues(rows);
     tables.getRange(1, 1, 1, 4).setFontWeight("bold");
     tables.getRange("D2").setDataValidation(list(["Yes", "No"]));
@@ -28,6 +32,14 @@ function setup() {
   replies.getRange("D2:D1000").setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInRange(tables.getRange("A2:A200"), true).build());
   drawChart();
+}
+
+// True when the first version's sample (tables 1 to 10) was never touched.
+function isOldExample(tables, replies) {
+  const rows = tables.getDataRange().getValues().slice(1);
+  const untouched = rows.length === 10 && rows.every((v, i) => Number(v[0]) === i + 1 && Number(v[1]) === 10);
+  const used = replies.getDataRange().getValues().slice(1).some((v) => String(v[COL.table - 1]).trim());
+  return untouched && !used;
 }
 
 function list(values) {
@@ -48,6 +60,7 @@ function doPost(e) {
     const p = e.parameter;
     if (p.website) result = { ok: true }; // hidden field that only bots fill in
     else if (p.action === "rsvp") result = saveReply(p);
+    else if (p.action === "plan") result = isOpen() ? { ok: true, status: "open", tables: readTables() } : { ok: true, status: "closed" };
     else if (p.action === "seat") result = findSeat(p.name);
     else result = { ok: false, error: "unknown" };
   } catch (err) {
@@ -86,26 +99,28 @@ function saveReply(p) {
   return { ok: true };
 }
 
+function isOpen() {
+  const value = SpreadsheetApp.getActive().getSheetByName(TABLES).getRange("D2").getValue();
+  return String(value).trim().toLowerCase() === "yes";
+}
+
+// Guests who said yes and whose names start with what was typed. Only names
+// and tables go back: never phone numbers or notes.
 function findSeat(name) {
-  const tables = SpreadsheetApp.getActive().getSheetByName(TABLES);
-  if (String(tables.getRange("D2").getValue()).trim().toLowerCase() !== "yes") return { ok: true, status: "closed" };
-
+  if (!isOpen()) return { ok: true, status: "closed" };
   const asked = words(clean(name, 100));
-  if (asked.length < 2) return { ok: true, status: "full-name" };
-
-  const guests = readReplies().filter((r) => r.attending === "yes");
-  let found = guests.filter((g) => key(g.name) === key(name));
-  if (!found.length) {
-    found = guests.filter((g) => {
-      const known = words(g.name);
-      return asked.every((w) => known.includes(w)) || (known.length > 1 && known.every((w) => asked.includes(w)));
-    });
-  }
-  if (!found.length) return { ok: true, status: "not-found" };
-  if (found.length > 1) return { ok: true, status: "several" };
-  if (!found[0].table) return { ok: true, status: "no-table" };
-  // Only this guest's table goes back: never other guests' names.
-  return { ok: true, status: "found", table: found[0].table, tables: readTables() };
+  if (asked.join("").length < 3) return { ok: true, status: "short" };
+  const found = readReplies().filter((g) => {
+    if (g.attending !== "yes") return false;
+    const known = words(g.name);
+    return asked.every((w) => known.some((k) => k.startsWith(w)));
+  }).sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    ok: true,
+    status: "matches",
+    guests: found.slice(0, 8).map((g) => ({ name: g.name, table: g.table })),
+    more: found.length > 8,
+  };
 }
 
 function readReplies() {
@@ -136,7 +151,7 @@ function drawChart() {
   const blocks = [{ title: "Needs a table", info: waiting.length + " guests", names: waiting.map((g) => g.name), full: false }];
   tables.forEach((t) => {
     const names = guests.filter((g) => g.table === t.table).map((g) => g.name);
-    blocks.push({ title: "Table " + t.table, info: names.length + " of " + t.seats + " seats", names, full: names.length > t.seats });
+    blocks.push({ title: /^\d/.test(t.table) ? "Table " + t.table : t.table, info: names.length + " of " + t.seats + " seats", names, full: names.length > t.seats });
   });
 
   const sheet = SpreadsheetApp.getActive().getSheetByName(CHART);

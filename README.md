@@ -24,8 +24,12 @@ Replies and seats live in a private Google Sheet, never in this repository.
 In the sheet:
 
 - **Replies:** one row per guest. Pick a table in the Table column. Guests who replied elsewhere can be typed in.
-- **Tables:** table numbers and seats. The starting 10 tables of 10 are only an example. Set "Show seats to guests?" to Yes when the plan is ready.
+- **Tables:** one row per table, named `Bride 1`, `Groom 1` and so on, with its seats. The website draws them three to a row on each side, starting from the stage. The starting 11 and 15 tables are only an example. Set "Show seats to guests?" to Yes when the plan is ready.
 - **Seat chart:** redraws itself, showing each table and who still needs one.
+
+After changing `Code.gs`, paste it in again, save, then **Deploy > Manage deployments > Edit > Version: New version > Deploy**. That keeps the same link.
+
+Once seats are showing, anyone who types three letters of a name sees matching guests' names and tables.
 
 ## Before sharing
 

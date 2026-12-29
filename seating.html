@@ -6,7 +6,7 @@
 <title>Find your seat | Oreoluwa &amp; Seyifunmi</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14284b">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header class="bar">
@@ -16,18 +16,19 @@
 <div class="weave" aria-hidden="true"></div>
 <main class="seating">
   <h1>Find your seat</h1>
-  <p id="seat-closed" class="big">Seats will be shown here closer to the day.</p>
-  <form id="seat-form" class="seat-form" hidden>
-    <label for="seat-name">Your full name, as on your RSVP</label>
-    <div><input id="seat-name" name="name" autocomplete="name" maxlength="100" required><button class="button">Find my table</button></div>
-  </form>
-  <div id="seat-status" class="status" role="status"></div>
-  <div id="hall-wrap" hidden>
-    <ol id="hall" class="hall"></ol>
-    <p>The chart shows table numbers, not where each table stands in the hall.</p>
+  <p id="seat-intro" class="big">Seats will be shown here closer to the day.</p>
+  <div id="seat-board" class="board" hidden>
+    <form id="seat-form" class="finder" role="search">
+      <label for="seat-name">Your name</label>
+      <input id="seat-name" name="name" type="search" autocomplete="off" maxlength="100" placeholder="Start typing, e.g. Ade">
+      <p id="seat-status" role="status">Type at least three letters of your name.</p>
+      <ul id="seat-list"></ul>
+      <div id="seat-card" class="seat-card" tabindex="-1" hidden><h2></h2><p></p></div>
+    </form>
+    <div class="hall" id="hall"></div>
   </div>
 </main>
 <script src="config.js?v=4"></script>
-<script src="seating.js?v=6"></script>
+<script src="seating.js?v=7"></script>
 </body>
 </html>
