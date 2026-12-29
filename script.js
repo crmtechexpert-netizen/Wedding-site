@@ -23,7 +23,11 @@ function tick() {
       seconds: left % 60,
     };
     for (const [name, value] of Object.entries(units)) {
-      countdown.querySelector(`[data-unit="${name}"]`).textContent = String(value).padStart(2, "0");
+      const digits = countdown.querySelector(`[data-unit="${name}"]`);
+      const text = String(value).padStart(2, "0");
+      if (digits.textContent === text) continue;
+      if (digits.textContent) rollDigit(digits);
+      digits.textContent = text;
     }
     // Wake just after the next whole second so no number is skipped.
     setTimeout(tick, ((START - now) % 1000) + 5);

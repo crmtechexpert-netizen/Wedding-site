@@ -26,7 +26,7 @@ if (SHEET_URL) {
     const picture = svg("svg", { viewBox: "0 0 120 120", role: "img", "aria-label": `Table ${table}${mine ? ", your table" : ""}` });
     for (let i = 0; i < seats; i++) {
       const angle = (i / seats) * 2 * Math.PI - Math.PI / 2;
-      picture.append(svg("circle", { class: "seat", cx: 60 + 50 * Math.cos(angle), cy: 60 + 50 * Math.sin(angle), r: Math.min(7, 130 / seats) }));
+      picture.append(svg("circle", { class: "seat", style: `--i:${i}`, cx: 60 + 50 * Math.cos(angle), cy: 60 + 50 * Math.sin(angle), r: Math.min(7, 130 / seats) }));
     }
     picture.append(svg("circle", { class: "top", cx: 60, cy: 60, r: 36 }));
     const label = svg("text", { x: 60, y: 60, "text-anchor": "middle", "dominant-baseline": "central", "font-size": table.length > 3 ? 13 : 26 });

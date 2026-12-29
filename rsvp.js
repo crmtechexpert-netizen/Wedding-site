@@ -31,6 +31,7 @@ if (SHEET_URL) {
       form.hidden = true;
       done.hidden = false;
       done.focus();
+      if (fields.attending === "yes") throwConfetti(done);
     } catch {
       status.textContent = "We couldn’t confirm your reply was saved. Please try again, or call Grace or Oluwapelumi.";
       status.classList.add("problem");
